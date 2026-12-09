@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block style %}
+.drop {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    border: 1.5px dashed var(--border); border-radius: var(--radius);
+    padding: 44px 20px; text-align: center; cursor: pointer;
+    background: rgba(91,140,255,.03);
+    transition: border-color .15s, background .15s;
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: rgba(91,140,255,.08); }
+.drop.has-file { border-style: solid; border-color: var(--ok); background: rgba(34,197,94,.06); }
+.drop input { display: none; }
+.drop-icon {
+    width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--accent);
+}
+.drop strong { font-weight: 600; }
+.drop small { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+label.field { display: block; margin-top: 22px; font-size: 14px; font-weight: 500; }
+label.field span { color: var(--muted); font-weight: 400; }
+.input {
+    width: 100%; margin-top: 8px; padding: 13px 14px;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    font: 14px var(--mono); outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,140,255,.18); }
+.input::placeholder { color: #5a6172; }
+
+.actions { display: flex; justify-content: flex-end; margin-top: 24px; }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+.feature { padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); font-size: 14px; }
+.feature b { display: block; font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 4px; font-weight: 500; }
+.feature p { color: var(--muted); }
+@media (max-width: 640px) { .features { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+{% endblock %}
+
+{% block content %}
+<h1>Edit videos with <span class="gradient">plain English</span>.</h1>
+<p class="lead">Upload a video, describe the edit, and get back a cut, transcript-based metadata, and rendered outputs.</p>
+
+<form class="card" method="post" enctype="multipart/form-data" id="form">
+    <label class="drop" id="drop">
+        <input type="file" name="video" accept="video/*" id="file" required>
+        <div class="drop-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <strong id="drop-text">Drop a video here or click to browse</strong>
+        <small id="drop-sub">MP4, MOV, WEBM</small>
+    </label>
+
+    <label class="field">Instructions <span>(optional)</span>
+        <input class="input" type="text" name="instructions" placeholder="e.g. make it black and white">
+    </label>
+
+    <div class="actions">
+        <button class="btn" type="submit" id="submit">
+            Start processing
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+    </div>
+</form>
+
+<div class="features">
+    <div class="feature"><b>01 / upload</b><p>Stored securely in S3.</p></div>
+    <div class="feature"><b>02 / process</b><p>Transcribed &amp; edited by a background workflow.</p></div>
+    <div class="feature"><b>03 / download</b><p>Grab the cut and outputs.</p></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const drop = document.getElementById('drop');
+    const file = document.getElementById('file');
+
+    function showFile() {
+        const f = file.files[0];
+        if (!f) return;
+        drop.classList.add('has-file');
+        document.getElementById('drop-text').textContent = f.name;
+        document.getElementById('drop-sub').textContent = (f.size / 1048576).toFixed(1) + ' MB · click to change';
+    }
+
+    file.addEventListener('change', showFile);
+    ['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, () => drop.classList.remove('over')));
+    drop.addEventListener('drop', ev => {
+        ev.preventDefault();
+        file.files = ev.dataTransfer.files;
+        showFile();
+    });
+
+    document.getElementById('form').addEventListener('submit', () => {
+        const btn = document.getElementById('submit');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Uploading…';
+    });
+</script>
+{% endblock %}

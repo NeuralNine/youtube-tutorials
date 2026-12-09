@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block head %}
+{% if not result and status not in ['failed', 'canceled'] %}
+<meta http-equiv="refresh" content="5">
+{% endif %}
+{% endblock %}
+
+{% block style %}
+.status {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px; font: 500 13px var(--mono);
+    border: 1px solid var(--border); background: var(--panel-2); text-transform: lowercase;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.s-running { color: var(--warn); }
+.s-done { color: var(--ok); }
+.s-failed { color: var(--err); }
+
+.pending { text-align: center; padding: 56px 28px; }
+.pending .spinner { width: 36px; height: 36px; border-width: 3px; color: var(--accent); margin: 0 auto 20px; }
+.pending p { color: var(--muted); margin-top: 6px; }
+.bar { height: 3px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 28px auto 0; max-width: 320px; }
+.bar::after { content: ''; display: block; width: 40%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+.head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 18px; }
+.desc { color: var(--muted); margin-top: 10px; white-space: pre-line; }
+
+.timestamps { list-style: none; font-family: var(--mono); font-size: 14px; }
+.timestamps li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.timestamps li:last-child { border-bottom: 0; }
+
+.downloads { display: grid; gap: 10px; }
+.dl {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text); transition: border-color .15s, transform .15s;
+}
+.dl:hover { border-color: var(--accent); text-decoration: none; transform: translateX(2px); }
+.dl code { font-family: var(--mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl svg { flex-shrink: 0; color: var(--accent); }
+{% endblock %}
+
+{% block content %}
+{% set s = status|string|lower %}
+{% set cls = 's-failed' if ('fail' in s or 'cancel' in s) else ('s-done' if result else 's-running') %}
+
+<div class="head">
+    <span class="status {{ cls }}"><span class="dot"></span>{{ status }}</span>
+    <a href="/" class="btn btn-ghost">+ New video</a>
+</div>
+
+{% if result %}
+    <div class="card">
+        <h2>Generated metadata</h2>
+        <div class="title">{{ result.metadata.title }}</div>
+        <p class="desc">{{ result.metadata.description }}</p>
+    </div>
+
+    {% if result.metadata.timestamps %}
+    <div class="card">
+        <h2>Timestamps</h2>
+        <ul class="timestamps">
+            {% for timestamp in result.metadata.timestamps %}
+            <li>{{ timestamp }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h2>Downloads</h2>
+        <div class="downloads">
+            {% for key, url in downloads.items() %}
+            <a class="dl" href="{{ url }}">
+                <code>{{ key }}</code>
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+{% elif cls == 's-failed' %}
+    <div class="card pending">
+        <h1 style="font-size:24px">Processing {{ status }}</h1>
+        <p>Something went wrong. Try uploading the video again.</p>
+    </div>
+{% else %}
+    <div class="card pending">
+        <div class="spinner"></div>
+        <h1 style="font-size:24px">Processing your video</h1>
+        <p>Transcribing and editing. This page refreshes automatically.</p>
+        <div class="bar"></div>
+    </div>
+{% endif %}
+{% endblock %}

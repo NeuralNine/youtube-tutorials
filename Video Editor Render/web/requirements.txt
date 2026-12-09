@@ -1,0 +1,4 @@
+flask
+gunicorn
+boto3
+render>=1.7.0

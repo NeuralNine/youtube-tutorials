@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Video Editor{% endblock %}</title>
+    {% block head %}{% endblock %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0b0f;
+            --panel: #12141b;
+            --panel-2: #181b24;
+            --border: #252a36;
+            --text: #e6e8ee;
+            --muted: #8a91a3;
+            --accent: #5b8cff;
+            --accent-2: #8b5cf6;
+            --ok: #22c55e;
+            --warn: #f59e0b;
+            --err: #ef4444;
+            --radius: 12px;
+            --mono: 'JetBrains Mono', ui-monospace, monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.55;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(91,140,255,.14), transparent 60%),
+                linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+            background-size: auto, 40px 40px, 40px 40px;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        nav {
+            display: flex; align-items: center; justify-content: space-between;
+            max-width: 880px; margin: 0 auto; padding: 24px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); }
+        .brand:hover { text-decoration: none; }
+        .logo {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: grid; place-items: center;
+        }
+        .tag { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+        main { max-width: 880px; margin: 0 auto; padding: 24px 24px 80px; }
+        h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+        h2 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-family: var(--mono); margin-bottom: 14px; }
+        .lead { color: var(--muted); font-size: 17px; margin-top: 12px; max-width: 560px; }
+        .gradient {
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        .card {
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 20px; border-radius: 10px; border: 0; cursor: pointer;
+            font: 600 15px 'Inter', sans-serif; color: #fff;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            box-shadow: 0 6px 24px -8px rgba(91,140,255,.6);
+            transition: transform .15s, box-shadow .15s, opacity .15s;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px -8px rgba(91,140,255,.75); text-decoration: none; }
+        .btn:disabled { opacity: .6; cursor: wait; transform: none; }
+        .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); box-shadow: none; color: var(--text); }
+        .btn-ghost:hover { border-color: var(--accent); box-shadow: none; }
+
+        .spinner {
+            width: 16px; height: 16px; border-radius: 50%;
+            border: 2px solid currentColor; border-right-color: transparent;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        footer { text-align: center; color: var(--muted); font-size: 13px; font-family: var(--mono); padding-bottom: 32px; }
+        {% block style %}{% endblock %}
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/" class="brand">
+            <span class="logo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+            Video Editor
+        </a>
+        <span class="tag">AI · Transcribe · Edit</span>
+    </nav>
+    <main>{% block content %}{% endblock %}</main>
+    <footer>Powered by Render Workflows &amp; S3</footer>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
